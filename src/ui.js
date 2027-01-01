@@ -19,16 +19,20 @@ const UI={
   this.view=view;Input.clear();
   const s=G.state,p=$('#panel'),box=$('.box');
   const b=(id,label,off)=>`<button data-open="${id}" ${off?'disabled':''}>${label}</button>`;
+  const replay=(n,label='Mainkan ulang')=>{
+   const reached=s.end?12:s.chapter||1;
+   return `<button data-replay="${n}" ${n>reached?'disabled':''}>${n>reached?'Terkunci':label}</button>`;
+  };
   const back=b(G.playing?'close':'menu',G.playing?'Kembali bermain':'Kembali');
   const found=STARS.filter(x=>s.stars.includes(x.id));
   const pages={
    menu:()=>`<h1>LUMINA</h1><div>Setiap mimpi menyimpan cerita yang terlupakan.</div>${b('new','Permainan baru')}${b('continue','Lanjutkan',!Save.load())}${b('continue-replay','Lanjutkan replay',!Save.replay())}${b('journey','Perjalanan Bab 1–12')}${b('settings','Pengaturan')}${b('credits','Kredit')}`,
-   journey:()=>`<h2>Perjalanan 12 Bab</h2><div class="chapter-list">${CH.slice(1).map((c,i)=>`<div class="chapter-row"><span><b>${i+1}. ${c.name}</b></span><button data-replay="${i+1}">Mainkan ulang</button></div>`).join('')}</div>${back}`,
+   journey:()=>`<h2>Perjalanan 12 Bab</h2><div class="chapter-list">${CH.slice(1).map((c,i)=>`<div class="chapter-row"><span><b>${i+1}. ${c.name}</b></span>${replay(i+1)}</div>`).join('')}</div>${back}`,
    settings:()=>`<h2>Suara</h2><label>Volume musik<input id="vol" type="range" min="0" max="1" step="0.05" value="${Sound.cfg.music}"></label>${b('sfx','Efek suara: '+(Sound.cfg.sfx?'nyala':'mati'))}${G.playing?b('pause','Kembali'):back}`,
    credits:()=>`<h2>Kredit</h2><p>LUMINA. Cerita, grafis, dan suara dibuat khusus untuk proyek ini. Dibangun dengan Phaser 3.</p>${back}`,
    inventory:()=>`<h2>Tas</h2><p>${found.length?'★ Pecahan Bintang × '+found.length:'Tasmu masih kosong. Carilah cahaya keemasan.'}</p>${back}`,
    journal:()=>`<h2>Jurnal</h2>${s.quest?'<p>Rubah Bulan meminta lima Pecahan Bintang. Bangunkan batu reruntuhan: ungu, emas, biru.</p>':'<p>Kamu terbangun tanpa nama. Seekor rubah menunggu di dekatmu.</p>'}${found.map(x=>`<p>${x.memory}</p>`).join('')}${CH.slice(1,s.end?13:s.chapter||1).map(c=>`<p><i>“${c.quote}”</i></p>`).join('')}${back}`,
-   map:()=>`<h2>Peta 12 bab</h2><div class="chapter-list">${CH.slice(1).map((c,i)=>{const n=s.chapter||1;return `<div class="chapter-row"><span><b>${i+1}. ${c.name}</b><br><small>${i+1<n||s.end?'Selesai ✓':i+1===n?'Kamu di sini':'Terkunci'}</small></span><button data-replay="${i+1}">Mainkan ulang</button></div>`}).join('')}</div>${back}`,
+   map:()=>`<h2>Peta 12 bab</h2><div class="chapter-list">${CH.slice(1).map((c,i)=>{const n=s.chapter||1;return `<div class="chapter-row"><span><b>${i+1}. ${c.name}</b><br><small>${i+1<n||s.end?'Selesai ✓':i+1===n?'Kamu di sini':'Terkunci'}</small></span>${replay(i+1)}</div>`}).join('')}</div>${back}`,
    ending:()=>`<h2>Untukmu, Pengembara</h2><p>Satu tahun sudah kamu berjalan. Ada hari yang terang, ada malam yang rasanya tak selesai. Tapi lihat, kamu sampai di sini.</p><p>Di awal 2027 ini, kamu tidak harus langsung hebat. Cukup mulai lagi, dengan hati yang sedikit lebih berani.</p><p>Yang jatuh mengajarimu bangkit. Yang pergi mengajarimu menghargai. Yang bertahan mengajarimu pulang.</p><p><b>Perjalananmu bukan beban di belakang, melainkan lentera untuk langkah di depan.</b></p><p>Selamat tahun baru 2027. Teruslah berjalan. ✨</p>${back}${b('quit','Ke menu utama')}`,
    pause:()=>`<h2>Jeda</h2>${b('close','Lanjutkan')}${b('save','Simpan')}${b('settings','Pengaturan')}${b('quit','Simpan dan ke menu utama')}`
   };
@@ -55,6 +59,8 @@ document.addEventListener('click',e=>{
  const el=e.target.closest('[data-replay]');
  if(!el)return;
  const chapter=Number(el.dataset.replay);
+ const reached=G.state.end?12:G.state.chapter||1;
+ if(chapter>reached)return;
  const state={x:WORLD.start.x,y:WORLD.start.y,stars:[],quest:chapter===1?0:1,open:false,chapter,end:false};
  Save.writeReplay(state);
  UI.play(state,true);
