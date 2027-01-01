@@ -26,10 +26,9 @@ const UI={
   const back=b(G.playing?'close':'menu',G.playing?'Kembali bermain':'Kembali');
   const found=STARS.filter(x=>s.stars.includes(x.id));
   const pages={
-   menu:()=>`<h1>LUMINA</h1><div>Setiap mimpi menyimpan cerita yang terlupakan.</div>${b('new','Permainan baru')}${b('continue','Lanjutkan',!Save.load())}${s.completed||s.end?b('journey','Perjalanan Bab 1–12'):''}${b('settings','Pengaturan')}${b('credits','Kredit')}`,
+   menu:()=>`<h1>LUMINA</h1><div>Setiap mimpi menyimpan cerita yang terlupakan.</div>${b('new','Permainan baru')}${b('continue','Lanjutkan',!Save.load())}${s.completed||s.end?b('journey','Perjalanan Bab 1–12'):''}${b('settings','Pengaturan')}<small class="watermark">By: Adinda Riski Maulida</small>`,
    journey:()=>`<h2>Perjalanan 12 Bab</h2>${s.completed||s.end?`<div class="chapter-list">${CH.slice(1).map((c,i)=>`<div class="chapter-row"><span><b>${i+1}. ${c.name}</b></span>${replay(i+1)}</div>`).join('')}</div>`:'<p>Selesaikan Bab 12 terlebih dahulu untuk membuka replay perjalanan.</p>'}${back}`,
    settings:()=>`<h2>Suara</h2><label>Volume musik<input id="vol" type="range" min="0" max="1" step="0.05" value="${Sound.cfg.music}"></label>${b('sfx','Efek suara: '+(Sound.cfg.sfx?'nyala':'mati'))}${G.playing?b('pause','Kembali'):back}`,
-   credits:()=>`<h2>Kredit</h2><p>LUMINA. Cerita, grafis, dan suara dibuat khusus untuk proyek ini. Dibangun dengan Phaser 3.</p>${back}`,
    inventory:()=>`<h2>Tas</h2><p>${found.length?'★ Pecahan Bintang × '+found.length:'Tasmu masih kosong. Carilah cahaya keemasan.'}</p>${back}`,
    journal:()=>`<h2>Jurnal</h2>${s.quest?'<p>Rubah Bulan meminta lima Pecahan Bintang. Bangunkan batu reruntuhan: ungu, emas, biru.</p>':'<p>Kamu terbangun tanpa nama. Seekor rubah menunggu di dekatmu.</p>'}${found.map(x=>`<p>${x.memory}</p>`).join('')}${CH.slice(1,s.end?13:s.chapter||1).map(c=>`<p><i>“${c.quote}”</i></p>`).join('')}${back}`,
    map:()=>`<h2>Peta 12 bab</h2><div class="chapter-list">${CH.slice(1).map((c,i)=>{const n=s.chapter||1;return `<div class="chapter-row"><span><b>${i+1}. ${c.name}</b><br><small>${i+1<n||s.end?'Selesai ✓':i+1===n?'Kamu di sini':'Terkunci'}</small></span>${replay(i+1)}</div>`}).join('')}</div>${back}`,

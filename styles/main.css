@@ -32,4 +32,5 @@ input[type=range]{width:100%;accent-color:var(--gold)}
 .chapter-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#17215a99;border-radius:12px;padding:8px 10px 8px 14px;text-align:left}
 .chapter-row span{min-width:0}
 .chapter-row button{flex-shrink:0;padding:7px 10px;font-size:12px}
+.watermark{display:block;margin-top:8px;font-size:11px;color:#eef0ff99;letter-spacing:.02em;pointer-events:none}
 @media (max-width:520px){.chapter-row{align-items:flex-start}.chapter-row button{max-width:92px}}
