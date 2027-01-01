@@ -128,7 +128,7 @@ class GameScene extends Phaser.Scene{
  }
  save(){
   Object.assign(G.state,{x:Math.round(this.player.x),y:Math.round(this.player.y)});
-  return Save.write(G.state);
+  return Save.save(G.state);
  }
  update(time,delta){
   if(this.mission&&!UI.blocked)this.mission.update(Math.min(delta,50)/1000);

@@ -5,7 +5,10 @@ const store={
 const Save={
  fresh:()=>({x:WORLD.start.x,y:WORLD.start.y,stars:[],quest:0,open:false}),
  load:()=>store.get('lumina-save'),
- write:s=>store.set('lumina-save',s)
+ replay:()=>store.get('lumina-replay'),
+ write:s=>store.set('lumina-save',s),
+ writeReplay:s=>store.set('lumina-replay',s),
+ save:s=>G.replaying?Save.writeReplay(s):Save.write(s)
 };
 const Sound={
  cfg:Object.assign({music:.5,sfx:true},store.get('lumina-audio')),

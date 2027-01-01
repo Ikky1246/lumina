@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s);
-const G={state:Save.load()||Save.fresh(),playing:false,scene:null};
+const G={state:Save.load()||Save.fresh(),playing:false,replaying:false,scene:null};
 const Input={keys:new Set(),x:0,y:0,clear(){this.keys.clear();this.x=this.y=0;$('#joy i').style.transform=''}};
 const UI={
  view:null,lines:null,
@@ -22,25 +22,27 @@ const UI={
   const back=b(G.playing?'close':'menu',G.playing?'Kembali bermain':'Kembali');
   const found=STARS.filter(x=>s.stars.includes(x.id));
   const pages={
-   menu:()=>`<h1>LUMINA</h1><div>Setiap mimpi menyimpan cerita yang terlupakan.</div>${b('new','Permainan baru')}${b('continue','Lanjutkan',!Save.load())}${b('settings','Pengaturan')}${b('credits','Kredit')}`,
+   menu:()=>`<h1>LUMINA</h1><div>Setiap mimpi menyimpan cerita yang terlupakan.</div>${b('new','Permainan baru')}${b('continue','Lanjutkan',!Save.load())}${b('continue-replay','Lanjutkan replay',!Save.replay())}${b('journey','Perjalanan Bab 1–12')}${b('settings','Pengaturan')}${b('credits','Kredit')}`,
+   journey:()=>`<h2>Perjalanan 12 Bab</h2><div class="chapter-list">${CH.slice(1).map((c,i)=>`<div class="chapter-row"><span><b>${i+1}. ${c.name}</b></span><button data-replay="${i+1}">Mainkan ulang</button></div>`).join('')}</div>${back}`,
    settings:()=>`<h2>Suara</h2><label>Volume musik<input id="vol" type="range" min="0" max="1" step="0.05" value="${Sound.cfg.music}"></label>${b('sfx','Efek suara: '+(Sound.cfg.sfx?'nyala':'mati'))}${G.playing?b('pause','Kembali'):back}`,
    credits:()=>`<h2>Kredit</h2><p>LUMINA. Cerita, grafis, dan suara dibuat khusus untuk proyek ini. Dibangun dengan Phaser 3.</p>${back}`,
    inventory:()=>`<h2>Tas</h2><p>${found.length?'★ Pecahan Bintang × '+found.length:'Tasmu masih kosong. Carilah cahaya keemasan.'}</p>${back}`,
    journal:()=>`<h2>Jurnal</h2>${s.quest?'<p>Rubah Bulan meminta lima Pecahan Bintang. Bangunkan batu reruntuhan: ungu, emas, biru.</p>':'<p>Kamu terbangun tanpa nama. Seekor rubah menunggu di dekatmu.</p>'}${found.map(x=>`<p>${x.memory}</p>`).join('')}${CH.slice(1,s.end?13:s.chapter||1).map(c=>`<p><i>“${c.quote}”</i></p>`).join('')}${back}`,
-   map:()=>`<h2>Peta 12 bab</h2>${CH.slice(1).map((c,i)=>{const n=s.chapter||1;return `<p><b>${i+1}. ${c.name}</b><br><small>${i+1<n||s.end?'Selesai ✓':i+1===n?'Kamu di sini':'Terkunci'}</small></p>`}).join('')}${back}`,
+   map:()=>`<h2>Peta 12 bab</h2><div class="chapter-list">${CH.slice(1).map((c,i)=>{const n=s.chapter||1;return `<div class="chapter-row"><span><b>${i+1}. ${c.name}</b><br><small>${i+1<n||s.end?'Selesai ✓':i+1===n?'Kamu di sini':'Terkunci'}</small></span><button data-replay="${i+1}">Mainkan ulang</button></div>`}).join('')}</div>${back}`,
    ending:()=>`<h2>Untukmu, Pengembara</h2><p>Satu tahun sudah kamu berjalan. Ada hari yang terang, ada malam yang rasanya tak selesai. Tapi lihat, kamu sampai di sini.</p><p>Di awal 2027 ini, kamu tidak harus langsung hebat. Cukup mulai lagi, dengan hati yang sedikit lebih berani.</p><p>Yang jatuh mengajarimu bangkit. Yang pergi mengajarimu menghargai. Yang bertahan mengajarimu pulang.</p><p><b>Perjalananmu bukan beban di belakang, melainkan lentera untuk langkah di depan.</b></p><p>Selamat tahun baru 2027. Teruslah berjalan. ✨</p>${back}${b('quit','Ke menu utama')}`,
    pause:()=>`<h2>Jeda</h2>${b('close','Lanjutkan')}${b('save','Simpan')}${b('settings','Pengaturan')}${b('quit','Simpan dan ke menu utama')}`
   };
   p.className=G.playing?'':'menu';p.hidden=false;box.innerHTML=pages[view]();
  },
  close(){this.view=null;$('#panel').hidden=true},
- play(state){G.state=state;G.playing=true;this.close();$('#hud').hidden=false;this.hud();G.scene.scene.restart()},
+ play(state,replaying=false){G.state=state;G.replaying=replaying;G.playing=true;this.close();$('#hud').hidden=false;this.hud();G.scene.scene.restart()},
  click(el){
   const id=el.dataset.open;Sound.start();
   if(id==='new'){
    if(Save.load()&&!el.dataset.sure){el.dataset.sure=1;el.textContent='Ketuk lagi untuk menghapus simpanan';return}
-   const s=Save.fresh();Save.write(s);this.play(s);
-  }else if(id==='continue')this.play(Save.load());
+   const s=Save.fresh();Save.write(s);G.replaying=false;this.play(s,false);
+  }else if(id==='continue'){G.replaying=false;this.play(Save.load(),false)}
+  else if(id==='continue-replay')this.play(Save.replay(),true);
   else if(id==='close')this.close();
   else if(id==='sfx'){Sound.cfg.sfx=!Sound.cfg.sfx;Sound.volume();this.open('settings')}
   else if(id==='save'){el.textContent=G.scene.save()?'Tersimpan':'Browser ini memblokir penyimpanan'}
@@ -49,6 +51,14 @@ const UI={
  }
 };
 document.addEventListener('click',e=>{const el=e.target.closest('[data-open]');if(el){el.blur();UI.click(el)}});
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-replay]');
+ if(!el)return;
+ const chapter=Number(el.dataset.replay);
+ const state={x:WORLD.start.x,y:WORLD.start.y,stars:[],quest:chapter===1?0:1,open:false,chapter,end:false};
+ Save.writeReplay(state);
+ UI.play(state,true);
+});
 document.addEventListener('input',e=>{if(e.target.id==='vol'){Sound.cfg.music=+e.target.value;Sound.volume()}});
 $('#dialog').onclick=()=>UI.next();
 $('#act').onclick=()=>{if(!UI.blocked)G.scene.interact()};

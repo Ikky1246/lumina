@@ -7,6 +7,7 @@ LUMINA adalah permainan petualangan browser bertema dunia mimpi. Jelajahi area, 
 - Dunia permainan interaktif dengan Phaser
 - Sistem misi dan jurnal
 - Inventaris serta peta
+- Perjalanan Bab 1–12 dengan pilihan mainkan ulang
 - Dialog, teka-teki, dan beberapa bab cerita
 - Tampilan responsif untuk desktop dan perangkat sentuh
 

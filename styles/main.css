@@ -28,3 +28,8 @@ h1{font:700 clamp(52px,15vw,84px)/1 'Cormorant Garamond',serif;letter-spacing:.1
 h2{font:700 32px 'Cormorant Garamond',serif;color:var(--cyan)}
 .box p{background:#17215a99;border-radius:12px;padding:10px 14px}
 input[type=range]{width:100%;accent-color:var(--gold)}
+.chapter-list{display:flex;flex-direction:column;gap:8px}
+.chapter-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#17215a99;border-radius:12px;padding:8px 10px 8px 14px;text-align:left}
+.chapter-row span{min-width:0}
+.chapter-row button{flex-shrink:0;padding:7px 10px;font-size:12px}
+@media (max-width:520px){.chapter-row{align-items:flex-start}.chapter-row button{max-width:92px}}

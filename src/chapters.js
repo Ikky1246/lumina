@@ -18,7 +18,7 @@ const pick=a=>Phaser.Utils.Array.Shuffle([...a]);
 
 function nextChapter(){
  const s=G.state;Object.assign(s,{chapter:(s.chapter||1)+1,quest:0,x:WORLD.start.x,y:WORLD.start.y});
- Save.write(s);G.scene.scene.restart();
+ Save.save(s);G.scene.scene.restart();
 }
 class Mission{
  constructor(sc,n){this.sc=sc;this.n=n;this.c=CH[n];this.nodes=[];this.count=0;this.t=0;this.on=false}
@@ -53,7 +53,7 @@ class Mission{
   this.on=false;this.clear();this.shadows?.forEach(d=>d.destroy());Sound.chime(523,659,784,1047);
   UI.say([this.c.quote],()=>{
    if(this.n<12)return nextChapter();
-   G.state.quest=2;G.state.end=true;Save.write(G.state);UI.open('ending');
+   G.state.quest=2;G.state.end=true;Save.save(G.state);UI.open('ending');
   });
   $('#dialog b').textContent=`Bab ${this.n} selesai`;
  }
