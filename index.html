@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>LUMINA — Petualangan di Dunia Mimpi</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<link href="styles/main.css" rel="stylesheet">
+</head>
+<body>
+<div id="game"></div>
+<div id="hud" hidden>
+  <div id="quest"></div><div id="count"></div>
+  <nav>
+    <button data-open="inventory">Tas</button><button data-open="journal">Jurnal</button>
+    <button data-open="map">Peta</button><button data-open="pause">Jeda</button>
+  </nav>
+  <div id="prompt" hidden></div><div id="joy"><i></i></div><button id="act">Bicara</button>
+</div>
+<div id="dialog" hidden><b></b><p></p><small>Ketuk atau tekan E</small></div>
+<div id="panel" hidden><div class="box"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.80.1/phaser.min.js"></script>
+<script src="src/data.js"></script>
+<script src="src/systems.js"></script>
+<script src="src/ui.js"></script>
+<script src="src/chapters.js"></script>
+<script src="src/game.js"></script>
+</body>
+</html>
