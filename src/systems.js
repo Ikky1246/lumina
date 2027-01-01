@@ -3,7 +3,7 @@ const store={
  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
 };
 const Save={
- fresh:()=>({x:WORLD.start.x,y:WORLD.start.y,stars:[],quest:0,open:false}),
+ fresh:()=>({x:WORLD.start.x,y:WORLD.start.y,stars:[],quest:0,open:false,end:false,completed:false}),
  load:()=>store.get('lumina-save'),
  replay:()=>store.get('lumina-replay'),
  write:s=>store.set('lumina-save',s),

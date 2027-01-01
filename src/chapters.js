@@ -53,7 +53,7 @@ class Mission{
   this.on=false;this.clear();this.shadows?.forEach(d=>d.destroy());Sound.chime(523,659,784,1047);
   UI.say([this.c.quote],()=>{
    if(this.n<12)return nextChapter();
-   G.state.quest=2;G.state.end=true;Save.save(G.state);UI.open('ending');
+   G.state.quest=2;G.state.end=true;G.state.completed=true;Save.save(G.state);UI.open('ending');
   });
   $('#dialog b').textContent=`Bab ${this.n} selesai`;
  }
