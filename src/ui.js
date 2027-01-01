@@ -26,7 +26,7 @@ const UI={
   const back=b(G.playing?'close':'menu',G.playing?'Kembali bermain':'Kembali');
   const found=STARS.filter(x=>s.stars.includes(x.id));
   const pages={
-   menu:()=>`<h1>LUMINA</h1><div>Setiap mimpi menyimpan cerita yang terlupakan.</div>${b('new','Permainan baru')}${b('continue','Lanjutkan',!Save.load())}${b('continue-replay','Lanjutkan replay',!Save.replay())}${s.completed||s.end?b('journey','Perjalanan Bab 1–12'):''}${b('settings','Pengaturan')}${b('credits','Kredit')}`,
+   menu:()=>`<h1>LUMINA</h1><div>Setiap mimpi menyimpan cerita yang terlupakan.</div>${b('new','Permainan baru')}${b('continue','Lanjutkan',!Save.load())}${s.completed||s.end?b('journey','Perjalanan Bab 1–12'):''}${b('settings','Pengaturan')}${b('credits','Kredit')}`,
    journey:()=>`<h2>Perjalanan 12 Bab</h2>${s.completed||s.end?`<div class="chapter-list">${CH.slice(1).map((c,i)=>`<div class="chapter-row"><span><b>${i+1}. ${c.name}</b></span>${replay(i+1)}</div>`).join('')}</div>`:'<p>Selesaikan Bab 12 terlebih dahulu untuk membuka replay perjalanan.</p>'}${back}`,
    settings:()=>`<h2>Suara</h2><label>Volume musik<input id="vol" type="range" min="0" max="1" step="0.05" value="${Sound.cfg.music}"></label>${b('sfx','Efek suara: '+(Sound.cfg.sfx?'nyala':'mati'))}${G.playing?b('pause','Kembali'):back}`,
    credits:()=>`<h2>Kredit</h2><p>LUMINA. Cerita, grafis, dan suara dibuat khusus untuk proyek ini. Dibangun dengan Phaser 3.</p>${back}`,
@@ -46,7 +46,6 @@ const UI={
    if(Save.load()&&!el.dataset.sure){el.dataset.sure=1;el.textContent='Ketuk lagi untuk menghapus simpanan';return}
    const s=Save.fresh();Save.write(s);G.replaying=false;this.play(s,false);
   }else if(id==='continue'){G.replaying=false;this.play(Save.load(),false)}
-  else if(id==='continue-replay')this.play(Save.replay(),true);
   else if(id==='close')this.close();
   else if(id==='journey'&&!G.state.completed&&!G.state.end)this.open('menu');
   else if(id==='sfx'){Sound.cfg.sfx=!Sound.cfg.sfx;Sound.volume();this.open('settings')}
@@ -62,7 +61,6 @@ document.addEventListener('click',e=>{
  const chapter=Number(el.dataset.replay);
  if(!G.state.completed&&!G.state.end)return;
  const state={x:WORLD.start.x,y:WORLD.start.y,stars:[],quest:chapter===1?0:1,open:false,chapter,end:false,completed:true};
- Save.writeReplay(state);
  UI.play(state,true);
 });
 document.addEventListener('input',e=>{if(e.target.id==='vol'){Sound.cfg.music=+e.target.value;Sound.volume()}});
